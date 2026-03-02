@@ -1,0 +1,20 @@
+import { fetchContent, Page } from "@/lib/squidex";
+
+export default async function HomePage() {
+  const pages = await fetchContent<Page>("page", {
+    "$filter": "data/slug/iv eq 'home'",
+  });
+  const page = pages[0];
+
+  if (!page) return <div className="p-10 text-center">Page not found</div>;
+
+  return (
+    <article className="mx-auto max-w-3xl px-6 py-16">
+      <h1 className="mb-8 text-4xl font-bold text-accent">{page.title}</h1>
+      <div
+        className="prose prose-invert max-w-none text-text-secondary [&_h2]:text-text-primary [&_h3]:text-text-primary [&_a]:text-accent [&_strong]:text-text-primary [&_li]:marker:text-accent"
+        dangerouslySetInnerHTML={{ __html: page.body }}
+      />
+    </article>
+  );
+}

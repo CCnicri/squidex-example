@@ -1,0 +1,41 @@
+services:
+  squidex_mongo:
+    image: "mongo:7"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - internal
+    restart: unless-stopped
+
+  squidex:
+    image: "squidex/squidex:7"
+    ports:
+      - "8085:80"
+    environment:
+      - URLS__BASEURL=http://localhost:8085
+      - EVENTSTORE__TYPE=MongoDB
+      - EVENTSTORE__MONGODB__CONFIGURATION=mongodb://squidex_mongo
+      - STORE__MONGODB__CONFIGURATION=mongodb://squidex_mongo
+      - IDENTITY__ADMINEMAIL=admin@example.com
+      - IDENTITY__ADMINPASSWORD=Admin123!
+      - IDENTITY__GOOGLECLIENT=
+      - IDENTITY__GOOGLESECRET=
+      - IDENTITY__GITHUBCLIENT=
+      - IDENTITY__GITHUBSECRET=
+      - IDENTITY__MICROSOFTCLIENT=
+      - IDENTITY__MICROSOFTSECRET=
+    depends_on:
+      - squidex_mongo
+    volumes:
+      - squidex_assets:/app/Assets
+    networks:
+      - internal
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+  squidex_assets:
+
+networks:
+  internal:
+    driver: bridge
